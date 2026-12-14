@@ -265,7 +265,7 @@ const LEVELS = [
     pat: ['spread5', 'aim2', 'ring', 'aim', 'rain', 'spread3'], pal: ['#ff4a5a', '#8a0d1e', '#4a0612', '#180206', '#c0182c'], eye: '#ffe27a', shot: '#ff3c5a' }
 ];
 let state = 'title', T = 0, level = 0, introT = 0, moveL = false, moveR = false, invuln = 0;
-let items = [], texts = [], itemT = 4, awakenT = 0, lvlCosmos = 0;
+let items = [], texts = [], itemT = 4, awakenT = 0, lvlCosmos = 0, itemCount = 0, starCount = 0;
 let pHp, eHp, cosmos, shake, flash, flashCol, pose, poseT, heroHurt, enemyHit, enemyDead, ultT, sunAura, beam, eyesGlow, enemyShotT, cd1, cd2, burst, frozenE;
 let parts = [], shots = [], bolts = [];
 const LV = () => LEVELS[level];
@@ -274,7 +274,7 @@ function reset() {
   pose = 'idle'; poseT = 0; heroHurt = 0; enemyHit = 0; enemyDead = false; invuln = 0;
   ultT = 0; sunAura = 0; beam = 0; eyesGlow = false; enemyShotT = 1.5; cd1 = 0; cd2 = 0; burst = [];
   frozenE = null; parts = []; shots = []; bolts = [];
-  items = []; texts = []; itemT = 4; awakenT = 0;
+  items = []; texts = []; itemT = 4; awakenT = 0; itemCount = 0; starCount = 0;
 }
 pHp = 100; cosmos = 0; reset();
 
@@ -478,7 +478,7 @@ function setBanner(k, c) {
   ko.classList.add('hidden'); void ko.offsetWidth; ko.classList.remove('hidden');
 }
 function startLevel(n) {
-  level = n; reset(); lvlCosmos = cosmos;
+  level = n; reset(); cosmos = 0;
   state = 'intro'; introT = 2;
   const L = LV();
   $('eName').textContent = L.title;
@@ -521,15 +521,17 @@ function finisher() {
 function addText(x, y, txt, col) { texts.push({ x, y, txt, col, life: 70 }); }
 function sfxHeal() { if (!ac) return; const t = ac.currentTime;['C5', 'E5', 'G5', 'C6'].forEach((n, i) => playNote('triangle', freq(n), t + i * .06, .12, .2, sfxBus)); }
 function spawnItem() {
-  const starChance = [.12, .15, .22][level], r = Math.random();
+  const starChance = [.1, .12, .2][level], r = Math.random();
   let type = r < starChance ? 'star' : (r < starChance + .35 || pHp < 35) ? 'taco' : 'cafe';
-  items.push({ type, x: rand(30, 240), y: 66, t: 0, landed: false, life: 4.5 });
+  if (level === 2 && starCount === 0 && itemCount >= 1) type = 'star';
+  itemCount++; if (type === 'star') starCount++;
+  items.push({ type, x: rand(35, 235), y: 66, t: 0, landed: false, life: 4.5 });
 }
 function collect(it) {
   if (it.type === 'cafe') { pHp = Math.min(100, pHp + 15); addText(it.x, it.y - 10, '+15 VIDA', '#7dff8a'); sfxHeal(); }
-  else if (it.type === 'taco') { pHp = Math.min(100, pHp + 30); addText(it.x, it.y - 10, '+30 VIDA', '#7dff8a'); sfxHeal(); }
+  else if (it.type === 'taco') { pHp = Math.min(100, pHp + 25); addText(it.x, it.y - 10, '+25 VIDA', '#7dff8a'); sfxHeal(); }
   else {
-    awakenT = 6; flash = .5; flashCol = '#fff6a0'; SFX.ready();
+    awakenT = 5; flash = .5; flashCol = '#fff6a0'; SFX.ready();
     addText(heroX, heroY() - 95, '¡DESPERTAR DORADO!', '#ffe27a');
     sparkBurst(heroX, heroY() - 40, 50, ['#ffffff', '#ffd54a', '#fff0a0'], 3.5, 40);
   }
@@ -645,7 +647,7 @@ function update(dt) {
     if (s.type === 'enemy' && Math.random() < .6) addPart(s.x, s.y, rand(-.3, .3), rand(-.3, .3), 16, pick([LV().shot, LV().pal[1], LV().eye]));
     if (s.type !== 'enemy' && !enemyDead && Math.hypot(s.x - E.x, (s.y - E.y) * 1.1) < 26 * LV().size) {
       damageEnemy(s.dmg);
-      if (state === 'fight') addCosmos((s.type === 'gold' ? 2.6 : .4) * [1, .9, .9][level] * (awakenT > 0 ? 1.5 : 1));
+      if (state === 'fight') addCosmos((s.type === 'gold' ? 2.2 : .34) * [1, .85, .85][level] * (awakenT > 0 ? 1.5 : 1));
       if (s.type === 'gold') { SFX.hit(); shake = Math.max(shake, 4); sparkBurst(s.x, s.y, 14, ['#ffffff', '#ffd54a', '#fff0a0', '#b44dff'], 2.5, 22); }
       else { if (Math.random() < .25) SFX.hit(); sparkBurst(s.x, s.y, 3, ['#ffc1e3', '#ff8fc8', '#ffd54a'], 1.5, 18); shake = Math.max(shake, 1.5); }
       shots.splice(i, 1); continue;
