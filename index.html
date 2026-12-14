@@ -46,7 +46,7 @@
   #bL { grid-column: 1; } #b1 { grid-column: 2; grid-row: 1; } #b2 { grid-column: 3; grid-row: 1; } #bR { grid-column: 4; }
   #b1, #b2 { font-size: calc(var(--s)*7px); }
   #hud .vs small { display: block; font-size: calc(var(--s)*5px); color: #9fd0ff; text-align: center; margin-top: calc(var(--s)*1px); }
-  #title .how { position: absolute; bottom: calc(var(--s)*82px); width: calc(var(--s)*230px); text-align: center; font-size: calc(var(--s)*7px); line-height: 1.5; color: #ffe27a; background: rgba(8,5,30,.75); padding: calc(var(--s)*4px); border: calc(var(--s)*1px) solid #7a5200; }
+  #title .how { position: absolute; bottom: calc(var(--s)*80px); width: calc(var(--s)*236px); text-align: center; font-size: calc(var(--s)*7px); line-height: 1.5; color: #ffe27a; background: rgba(8,5,30,.75); padding: calc(var(--s)*4px); border: calc(var(--s)*1px) solid #7a5200; }
   #over { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(var(--s)*230px); padding: calc(var(--s)*12px) calc(var(--s)*8px); text-align: center; background: linear-gradient(#3a0a1a, #12030a); border: calc(var(--s)*3px) double #ff4a5a; animation: cardIn .5s steps(5) both; }
   #over h2 { font-size: calc(var(--s)*15px); color: #ff4a5a; margin-bottom: calc(var(--s)*6px); }
   #over p { font-size: calc(var(--s)*8px); line-height: 1.4; color: #ffe27a; margin-bottom: calc(var(--s)*9px); }
@@ -113,7 +113,7 @@
       <div class="t3">PAPÁ VS. LAS SOMBRAS</div>
     </div>
     <button class="btn" id="startBtn">¡ENCENDER EL COSMOS Y JUGAR!</button>
-    <div class="how">◀ ▶ MUÉVETE Y ESQUIVA LAS SOMBRAS<br>⚡🌸 ATACA PARA CARGAR EL COSMOS<br>3 NIVELES · ¡NO TE DEJES ALCANZAR!</div>
+    <div class="how">◀ ▶ MUÉVETE Y ESQUIVA LAS SOMBRAS<br>⚡🌸 ATACA PARA CARGAR EL COSMOS<br>☕🌮 ATRAPA COMIDA PARA CURARTE<br>⭐ DESPERTAR DORADO: ESCUDO Y DOBLE DAÑO</div>
     <div class="credit">1 JUGADOR · CRÉDITOS: INFINITOS</div>
   </div>
 
@@ -257,24 +257,26 @@ const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
 
 /* ================= ESTADO ================= */
 const LEVELS = [
-  { name: 'NIVEL 1', title: 'SOMBRAS DEL ESTRÉS', hp: 100, every: [1.2, 1.8], dmg: 10, spd: 2.7, amp: 30, mv: 1.3, size: 1,
+  { name: 'NIVEL 1', title: 'SOMBRAS DEL ESTRÉS', hp: 120, every: [1.2, 1.8], dmg: 10, spd: 2.7, amp: 30, mv: 1.3, size: 1,
     pat: ['aim', 'aim', 'spread3'], pal: ['#9b4dd6', '#5a1a8a', '#3b0d5c', '#1a0628', '#7a2bb0'], eye: '#ff3cf0', shot: '#b44dff' },
-  { name: 'NIVEL 2', title: 'SOMBRAS DEL CANSANCIO', hp: 135, every: [.95, 1.4], dmg: 12, spd: 3.1, amp: 50, mv: 1.6, size: 1.1,
+  { name: 'NIVEL 2', title: 'SOMBRAS DEL CANSANCIO', hp: 160, every: [.95, 1.4], dmg: 11, spd: 3.1, amp: 50, mv: 1.6, size: 1.1,
     pat: ['aim', 'spread3', 'aim2', 'rain'], pal: ['#4dd6d0', '#1a6a8a', '#0d3b5c', '#061628', '#2bb0a0'], eye: '#fff36a', shot: '#4df0ff' },
-  { name: 'NIVEL FINAL', title: 'SOMBRAS DEL ESTRÉS Y CANSANCIO', hp: 175, every: [.7, 1.1], dmg: 14, spd: 3.5, amp: 62, mv: 1.9, size: 1.25,
+  { name: 'NIVEL FINAL', title: 'SOMBRAS DEL ESTRÉS Y CANSANCIO', hp: 210, every: [.85, 1.3], dmg: 11, spd: 3.3, amp: 62, mv: 1.9, size: 1.25,
     pat: ['spread5', 'aim2', 'ring', 'aim', 'rain', 'spread3'], pal: ['#ff4a5a', '#8a0d1e', '#4a0612', '#180206', '#c0182c'], eye: '#ffe27a', shot: '#ff3c5a' }
 ];
 let state = 'title', T = 0, level = 0, introT = 0, moveL = false, moveR = false, invuln = 0;
+let items = [], texts = [], itemT = 4, awakenT = 0, lvlCosmos = 0;
 let pHp, eHp, cosmos, shake, flash, flashCol, pose, poseT, heroHurt, enemyHit, enemyDead, ultT, sunAura, beam, eyesGlow, enemyShotT, cd1, cd2, burst, frozenE;
 let parts = [], shots = [], bolts = [];
 const LV = () => LEVELS[level];
 function reset() {
-  eHp = 100; cosmos = 0; shake = 0; flash = 0; flashCol = '#fff';
+  eHp = 100; shake = 0; flash = 0; flashCol = '#fff';
   pose = 'idle'; poseT = 0; heroHurt = 0; enemyHit = 0; enemyDead = false; invuln = 0;
   ultT = 0; sunAura = 0; beam = 0; eyesGlow = false; enemyShotT = 1.5; cd1 = 0; cd2 = 0; burst = [];
   frozenE = null; parts = []; shots = []; bolts = [];
+  items = []; texts = []; itemT = 4; awakenT = 0;
 }
-pHp = 100; reset();
+pHp = 100; cosmos = 0; reset();
 
 let heroX = 135; const HY = 368;
 function heroY() { return HY + Math.round(Math.sin(T * 2.2)); }
@@ -476,7 +478,7 @@ function setBanner(k, c) {
   ko.classList.add('hidden'); void ko.offsetWidth; ko.classList.remove('hidden');
 }
 function startLevel(n) {
-  level = n; reset();
+  level = n; reset(); lvlCosmos = cosmos;
   state = 'intro'; introT = 2;
   const L = LV();
   $('eName').textContent = L.title;
@@ -497,7 +499,7 @@ function gameOver() {
 }
 function ultimate() {
   if (state !== 'fight' || cosmos < 100) return;
-  state = 'ult'; ultT = 0; pose = 'ult';
+  state = 'ult'; ultT = 0; pose = 'ult'; cosmos = 0;
   flash = 1; flashCol = '#ffffff';
   frozenE = enemyPos();
   shots = shots.filter(s => s.type !== 'enemy');
@@ -505,7 +507,34 @@ function ultimate() {
   stopMusic(.3);
   SFX.charge();
 }
-function damageEnemy(d) { eHp = Math.max(8, eHp - d * 100 / LV().hp); enemyHit = .12; }
+function damageEnemy(d) {
+  eHp = Math.max(0, eHp - d * 100 / LV().hp); enemyHit = .12;
+  if (eHp <= 0 && state === 'fight') finisher();
+}
+function finisher() {
+  state = 'ult'; ultT = .8; pose = 'ult';
+  frozenE = enemyPos(); flash = .7; flashCol = '#fff6a0';
+  $('controls').classList.add('hidden');
+  stopMusic(.3); SFX.charge();
+  addText(heroX, heroY() - 95, '¡GOLPE FINAL!', '#ffe27a');
+}
+function addText(x, y, txt, col) { texts.push({ x, y, txt, col, life: 70 }); }
+function sfxHeal() { if (!ac) return; const t = ac.currentTime;['C5', 'E5', 'G5', 'C6'].forEach((n, i) => playNote('triangle', freq(n), t + i * .06, .12, .2, sfxBus)); }
+function spawnItem() {
+  const starChance = [.12, .15, .22][level], r = Math.random();
+  let type = r < starChance ? 'star' : (r < starChance + .35 || pHp < 35) ? 'taco' : 'cafe';
+  items.push({ type, x: rand(30, 240), y: 66, t: 0, landed: false, life: 4.5 });
+}
+function collect(it) {
+  if (it.type === 'cafe') { pHp = Math.min(100, pHp + 15); addText(it.x, it.y - 10, '+15 VIDA', '#7dff8a'); sfxHeal(); }
+  else if (it.type === 'taco') { pHp = Math.min(100, pHp + 30); addText(it.x, it.y - 10, '+30 VIDA', '#7dff8a'); sfxHeal(); }
+  else {
+    awakenT = 6; flash = .5; flashCol = '#fff6a0'; SFX.ready();
+    addText(heroX, heroY() - 95, '¡DESPERTAR DORADO!', '#ffe27a');
+    sparkBurst(heroX, heroY() - 40, 50, ['#ffffff', '#ffd54a', '#fff0a0'], 3.5, 40);
+  }
+  sparkBurst(it.x, it.y, 14, ['#ffffff', '#7dff8a', '#ffd54a'], 2, 24);
+}
 
 /* ================= BOTONES ================= */
 function bindBtn(el, fn) {
@@ -523,10 +552,10 @@ function bindHold(el, set) {
 }
 bindHold($('bL'), v => moveL = v);
 bindHold($('bR'), v => moveR = v);
-function startFight() { initAudio(); pHp = 100; heroX = 135; startLevel(0); }
+function startFight() { initAudio(); pHp = 100; cosmos = 0; heroX = 135; startLevel(0); }
 $('startBtn').addEventListener('click', startFight);
 $('againBtn').addEventListener('click', startFight);
-$('retryBtn').addEventListener('click', () => { initAudio(); pHp = 100; startLevel(level); });
+$('retryBtn').addEventListener('click', () => { initAudio(); pHp = 100; cosmos = lvlCosmos; startLevel(level); });
 document.addEventListener('keydown', e => {
   if (e.key === '1' || e.key === 'a') attack1();
   if (e.key === '2' || e.key === 's') attack2();
@@ -557,6 +586,19 @@ function update(dt) {
       if (Math.random() < .5) addPart(heroX - dir * 8 + rand(-3, 3), heroY() - rand(0, 3), -dir * rand(.3, 1), rand(-.6, -.1), 14, pick(['#ffd54a', '#a8740a', '#6b5a8a']));
     }
   }
+  if (state === 'fight') {
+    awakenT = Math.max(0, awakenT - dt);
+    eyesGlow = awakenT > 0;
+    itemT -= dt;
+    if (itemT <= 0) { spawnItem(); itemT = pHp < 35 ? rand(2.5, 4) : (level === 2 ? rand(4, 6) : rand(5.5, 8)); }
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i]; it.t += dt;
+      if (!it.landed) { it.y += .75; it.x += Math.sin(it.t * 3) * .35; if (it.y >= HY - 7) { it.y = HY - 7; it.landed = true; } }
+      else { it.life -= dt; if (it.life <= 0) { items.splice(i, 1); continue; } }
+      if (Math.abs(it.x - heroX) < 15 && it.y > heroY() - 75 && it.y < heroY() + 4) { collect(it); items.splice(i, 1); }
+    }
+  }
+  for (let i = texts.length - 1; i >= 0; i--) { texts[i].y -= .45; if (--texts[i].life <= 0) texts.splice(i, 1); }
   if (state === 'intro') {
     introT -= dt;
     if (introT <= 0) { state = 'fight'; $('ko').classList.add('hidden'); }
@@ -571,7 +613,7 @@ function update(dt) {
       burst.splice(i, 1);
       const sx = heroX + 19, sy = hy - 76;
       const a = Math.atan2(E.y - sy, E.x - sx);
-      shots.push({ type: 'gold', x: sx, y: sy, vx: Math.cos(a) * 5.5, vy: Math.sin(a) * 5.5, dmg: 3 });
+      shots.push({ type: 'gold', x: sx, y: sy, vx: Math.cos(a) * 5.5, vy: Math.sin(a) * 5.5, dmg: awakenT > 0 ? 6 : 3 });
       SFX.shot();
       sparkBurst(sx, sy, 6, ['#fff6a0', '#ffd54a'], 1.5, 12);
     }
@@ -603,10 +645,13 @@ function update(dt) {
     if (s.type === 'enemy' && Math.random() < .6) addPart(s.x, s.y, rand(-.3, .3), rand(-.3, .3), 16, pick([LV().shot, LV().pal[1], LV().eye]));
     if (s.type !== 'enemy' && !enemyDead && Math.hypot(s.x - E.x, (s.y - E.y) * 1.1) < 26 * LV().size) {
       damageEnemy(s.dmg);
-      if (state === 'fight') addCosmos((s.type === 'gold' ? 2.6 : .4) * [1, .8, .65][level]);
+      if (state === 'fight') addCosmos((s.type === 'gold' ? 2.6 : .4) * [1, .9, .9][level] * (awakenT > 0 ? 1.5 : 1));
       if (s.type === 'gold') { SFX.hit(); shake = Math.max(shake, 4); sparkBurst(s.x, s.y, 14, ['#ffffff', '#ffd54a', '#fff0a0', '#b44dff'], 2.5, 22); }
       else { if (Math.random() < .25) SFX.hit(); sparkBurst(s.x, s.y, 3, ['#ffc1e3', '#ff8fc8', '#ffd54a'], 1.5, 18); shake = Math.max(shake, 1.5); }
       shots.splice(i, 1); continue;
+    }
+    if (s.type === 'enemy' && awakenT > 0 && Math.hypot(s.x - heroX, s.y - (hy - 38)) < 30) {
+      sparkBurst(s.x, s.y, 8, ['#ffffff', '#ffd54a'], 2, 14); shots.splice(i, 1); continue;
     }
     if (s.type === 'enemy' && state === 'fight' && invuln <= 0 && Math.abs(s.x - heroX) < 11 && Math.abs(s.y - (hy - 38)) < 30) {
       pHp = Math.max(0, pHp - LV().dmg); heroHurt = .35; invuln = .9; shake = Math.max(shake, 6);
@@ -629,7 +674,7 @@ function update(dt) {
   }
 
   // aura dorada ambiental
-  if (state !== 'win' && Math.random() < (cosmos >= 100 ? .9 : .35)) addPart(heroX + rand(-20, 20), hy - rand(0, 60), 0, rand(-.9, -.3), rand(20, 40), pick(['#ffd54a', '#fff0a0', cosmos >= 100 ? '#ffffff' : '#e8b923']));
+  if (state !== 'win' && Math.random() < (cosmos >= 100 || awakenT > 0 ? .9 : .35)) addPart(heroX + rand(-20, 20), hy - rand(0, 60), 0, rand(-.9, -.3), rand(20, 40), pick(['#ffd54a', '#fff0a0', cosmos >= 100 ? '#ffffff' : '#e8b923']));
 
   // SECUENCIA DEFINITIVA
   if (state === 'ult') {
@@ -905,6 +950,38 @@ function drawParts() {
   ctx.globalAlpha = 1;
 }
 
+function drawItems() {
+  items.forEach(it => {
+    if (it.landed && it.life < 1.5 && Math.floor(T * 12) % 2 === 0) return;
+    const x = Math.round(it.x), y = Math.round(it.y + Math.sin(T * 5) * (it.landed ? 0 : 1));
+    ctx.globalAlpha = .35 + Math.sin(T * 8) * .15; disc(ctx, x, y, 9, it.type === 'star' ? '#ffd54a' : '#7dff8a'); ctx.globalAlpha = 1;
+    if (it.type === 'cafe') {
+      R(ctx, x - 6, y + 4, 12, 2, '#cfd6e0'); R(ctx, x - 4, y - 3, 8, 7, '#f4f4f4'); R(ctx, x - 4, y - 3, 8, 2, '#6b3a1a');
+      R(ctx, x + 4, y - 1, 2, 1, '#f4f4f4'); R(ctx, x + 5, y - 1, 1, 3, '#f4f4f4'); R(ctx, x + 4, y + 2, 2, 1, '#f4f4f4'); R(ctx, x - 4, y + 1, 8, 1, '#c0182c');
+      for (let k = 0; k < 3; k++) P(x - 2 + k * 2 + Math.round(Math.sin(T * 6 + k)), y - 5 - k, '#ffffff');
+    } else if (it.type === 'taco') {
+      for (let dy = -6; dy <= 0; dy++) { const w = Math.floor(Math.sqrt(42 - dy * dy)); R(ctx, x - w, y + dy, w * 2 + 1, 1, dy === 0 ? '#b8862a' : '#f2c14e'); }
+      R(ctx, x - 5, y - 6, 10, 2, '#3fae3f'); R(ctx, x - 3, y - 7, 2, 1, '#e03a2a'); R(ctx, x + 1, y - 7, 2, 1, '#e03a2a'); R(ctx, x - 1, y - 6, 2, 1, '#7a3a14');
+    } else {
+      const c = Math.floor(T * 10) % 2 ? '#ffffff' : '#ffd54a';
+      R(ctx, x - 1, y - 7, 3, 4, c); R(ctx, x - 7, y - 3, 15, 3, c); R(ctx, x - 5, y, 11, 2, c); R(ctx, x - 5, y + 2, 4, 2, c); R(ctx, x + 2, y + 2, 4, 2, c);
+      R(ctx, x - 6, y + 4, 2, 2, c); R(ctx, x + 5, y + 4, 2, 2, c); R(ctx, x - 1, y - 2, 1, 2, '#7a5200'); R(ctx, x + 1, y - 2, 1, 2, '#7a5200');
+    }
+  });
+}
+function drawShield() {
+  if (awakenT <= 0 || state !== 'fight') return;
+  if (awakenT < 1.5 && Math.floor(T * 12) % 2 === 0) return;
+  const y = heroY() - 38;
+  ring(heroX, y, 28 + Math.sin(T * 10), '#fff6a0', 2); ring(heroX, y, 30, '#ffd54a', 3);
+  for (let i = 0; i < 6; i++) { const a = T * 4 + i / 6 * TAU; disc(ctx, Math.round(heroX + Math.cos(a) * 29), Math.round(y + Math.sin(a) * 29), 1, '#ffffff'); }
+}
+function drawTexts() {
+  ctx.font = 'bold 9px "Courier New", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+  texts.forEach(t => { ctx.globalAlpha = Math.min(1, t.life / 25); ctx.strokeText(t.txt, Math.round(t.x), Math.round(t.y)); ctx.fillStyle = t.col; ctx.fillText(t.txt, Math.round(t.x), Math.round(t.y)); });
+  ctx.globalAlpha = 1;
+}
+
 /* ================= RENDER ================= */
 function render() {
   const sx = shake > 0 ? Math.round(rand(-shake, shake)) : 0, sy = shake > 0 ? Math.round(rand(-shake, shake)) : 0;
@@ -919,10 +996,13 @@ function render() {
   }
   drawSunAura();
   if (state !== 'title' && !enemyDead) drawEnemy();
+  drawItems();
   drawHero();
+  drawShield();
   drawShots();
   drawBeam();
   drawParts();
+  drawTexts();
   // viñeta inferior para los controles
   if (state === 'fight') { ctx.globalAlpha = .4; R(ctx, 0, 384, W, 96, '#05030f'); ctx.globalAlpha = 1; }
   if (flash > 0) { ctx.globalAlpha = Math.min(1, flash); ctx.fillStyle = flashCol; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.globalAlpha = 1; }
